@@ -160,7 +160,9 @@ function Show-Ports {
         }
         $rows += [pscustomobject]@{ Port = $name; Description = $description }
     }
-    $rows | Format-Table -AutoSize
+    # Out-Host matters: the caller discards the function's output stream, and a
+    # Format-Table result would go with it, printing the hints and no table.
+    $rows | Format-Table -AutoSize | Out-Host
     Write-Host 'The bridge is on the FTDI serial port, usually the higher COM number.'
     Write-Host 'Channel A is the programming interface and never appears as a COM port.'
     return $false
@@ -209,20 +211,20 @@ if ($Action -eq 'list') {
     exit 0
 }
 
-$register = $null
-$dataByte = $null
-if ($Address) { $register = Convert-ToByte -Text $Address -What 'Address' }
-if ($Value) { $dataByte = Convert-ToByte -Text $Value -What 'Value' }
-
-if ($Action -in @('read', 'write', 'dump') -and $null -eq $register) {
-    throw "-Action $Action needs -Address, for example -Address 0x00"
-}
-if ($Action -eq 'write' -and $null -eq $dataByte) {
-    throw '-Action write needs -Value, for example -Value 0xA5'
-}
-
 $serial = $null
 try {
+    $register = $null
+    $dataByte = $null
+    if ($Address) { $register = Convert-ToByte -Text $Address -What 'Address' }
+    if ($Value) { $dataByte = Convert-ToByte -Text $Value -What 'Value' }
+
+    if ($Action -in @('read', 'write', 'dump') -and $null -eq $register) {
+        throw "-Action $Action needs -Address, for example -Address 0x00"
+    }
+    if ($Action -eq 'write' -and $null -eq $dataByte) {
+        throw '-Action write needs -Value, for example -Value 0xA5'
+    }
+
     $serial = Open-Bridge -Name $Port -BaudRate $Baud
     Write-Host "port $Port open at $Baud 8N1"
 
@@ -264,6 +266,12 @@ try {
             if (-not $ok) { exit 1 }
         }
     }
+}
+catch {
+    # One line, no PowerShell stack trace, and a non zero exit code so this can be
+    # called from a script or CI and fail visibly.
+    Write-Host ('error: ' + $_.Exception.Message) -ForegroundColor Red
+    exit 1
 }
 finally {
     if ($serial -and $serial.IsOpen) {
