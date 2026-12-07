@@ -18,15 +18,13 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
+      # the setup action exports OSS_CAD_SUITE and puts the tools on PATH,
+      # both scripts pick the toolchain up from either
       - name: Run all four testbenches
         run: bash scripts/run_sims.sh
-        env:
-          OSS_CAD_SUITE: ${{ env.OSS_CAD_SUITE }}
 
       - name: Synthesis, place and route, timing
         run: bash scripts/synth_ice40.sh
-        env:
-          OSS_CAD_SUITE: ${{ env.OSS_CAD_SUITE }}
 
       - name: Upload timing report and bitstream
         uses: actions/upload-artifact@v4

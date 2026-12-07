@@ -10,8 +10,12 @@ if [ -x "$SUITE/bin/iverilog.exe" ]; then
   BIN="$SUITE/bin"
 elif [ -x "$SUITE/bin/iverilog" ]; then
   BIN="$SUITE/bin"
+elif command -v iverilog >/dev/null 2>&1; then
+  # toolchain already on PATH, for example from a CI setup action
+  BIN=$(dirname "$(command -v iverilog)")
+  SUITE=$(dirname "$BIN")
 else
-  echo "error: no iverilog found under $SUITE (set OSS_CAD_SUITE)" >&2
+  echo "error: no iverilog under $SUITE and none on PATH (set OSS_CAD_SUITE)" >&2
   exit 2
 fi
 # lib holds the VPI runtime DLLs vvp loads, so it has to be on PATH too

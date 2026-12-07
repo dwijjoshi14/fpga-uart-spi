@@ -8,7 +8,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 SUITE="${OSS_CAD_SUITE:-${TEMP:-/tmp}/fpga-tools/oss-cad-suite}"
-export PATH="$SUITE/bin:$SUITE/lib:$PATH"
+if [ -x "$SUITE/bin/yosys.exe" ] || [ -x "$SUITE/bin/yosys" ]; then
+  export PATH="$SUITE/bin:$SUITE/lib:$PATH"
+elif command -v yosys >/dev/null 2>&1; then
+  echo "using yosys already on PATH: $(command -v yosys)"
+else
+  echo "error: no yosys under $SUITE and none on PATH (set OSS_CAD_SUITE)" >&2
+  exit 2
+fi
 mkdir -p build
 
 RTL="rtl/uart_rx.v rtl/uart_tx.v rtl/regfile.v rtl/uart_cmd.v rtl/spi_slave.v rtl/bridge_top.v"
