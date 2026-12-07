@@ -1,0 +1,8 @@
+build/
+*.vvp
+*.vcd
+*.bin
+*.asc
+*.json
+!docs/*.json
+__pycache__/

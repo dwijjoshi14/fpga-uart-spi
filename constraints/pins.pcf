@@ -1,0 +1,17 @@
+# iCEBreaker v1.0e, iCE40UP5K-SG48.
+# Pin numbers from the board's published constraint file (github.com/icebreaker-fpga):
+#   pin 35  12 MHz oscillator
+#   pin 6   UART RX (through the FT2232H)
+#   pin 9   UART TX (through the FT2232H)
+#   pin 10  user button, active low, needs the internal pull up
+#   pin 11  red LED, active low
+#   pins 27, 25, 21, 19  PMOD 2 header, used here for the SPI slave
+set_io clk 35
+set_io -pullup yes rst_n 10
+set_io uart_rx_pin 6
+set_io uart_tx_pin 9
+set_io spi_sck 27
+set_io spi_cs_n 25
+set_io spi_mosi 21
+set_io spi_miso 19
+set_io led 11
