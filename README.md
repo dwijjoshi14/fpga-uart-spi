@@ -1,5 +1,7 @@
 # UART and SPI bridge in Verilog
 
+[![simulate](https://github.com/dwijjoshi14/fpga-uart-spi/actions/workflows/sim.yml/badge.svg)](https://github.com/dwijjoshi14/fpga-uart-spi/actions/workflows/sim.yml)
+
 Two serial buses, one register bank, one design. A UART and an SPI slave both read
 and write the same four registers, so a host on either bus sees the same state. This
 is the peripheral pattern behind every sensor bridge, debug port and bus converter:
