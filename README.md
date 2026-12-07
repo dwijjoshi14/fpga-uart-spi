@@ -81,7 +81,9 @@ rtl/           six modules, bridge_top is the top level
 tb/            three testbenches and the shared check helpers
 scripts/       run_sims.sh, synth_ice40.sh, make_waveforms.sh, vcd2svg.mjs
 constraints/   pins.pcf for the iCEBreaker
-docs/          test plan, two waveform images, place and route report
+host/          serial host tool in PowerShell, SPI master sketch for a second board
+bitstream/     bridge_top.bin, ready to flash, no toolchain needed
+docs/          test plan, bring up runbook and wiring, two waveform images, timing report
 ```
 
 ## Building it
@@ -111,11 +113,41 @@ that produced them.
 
 ## Hardware
 
-`constraints/pins.pcf` targets an iCEBreaker, 12 MHz clock on pin 35, UART through
-the FT2232H on pins 6 and 9, SPI on the PMOD 2 header. Pin numbers come from that
-board's published constraint file. On any other UP5K board, replace the file and
-nothing else changes. The design has not run on hardware yet, only in simulation,
-synthesis and place and route.
+Built for an iCEBreaker v1.0e. Its FT2232H gives channel A for programming and
+channel B as an ordinary serial port at the same time, and its PMOD header exposes the
+four SPI signals, so the whole design is reachable with a USB cable plus, for the SPI
+half, any second 3.3 V master.
+
+| Signal | Pin | Board connection |
+| --- | --- | --- |
+| `clk` | 35 | 12 MHz oscillator |
+| `rst_n` | 10 | user button, internal pull up, active low |
+| `uart_rx_pin` | 6 | FT2232H channel B |
+| `uart_tx_pin` | 9 | FT2232H channel B |
+| `spi_sck` | 27 | PMOD 2 |
+| `spi_cs_n` | 25 | PMOD 2 |
+| `spi_mosi` | 21 | PMOD 2 |
+| `spi_miso` | 19 | PMOD 2 |
+| `led` | 11 | red LED, 1 Hz heartbeat |
+
+**It has not run on hardware yet.** Simulation, synthesis, place and route and timing
+are done, and `bitstream/bridge_top.bin` is the output of the run recorded in
+`docs/timing.rpt`, but no board has been programmed.
+
+![Bring up wiring](docs/bringup_wiring.svg)
+
+[docs/bringup.md](docs/bringup.md) closes that gap: what to buy, the FTDI driver
+trap, flash, the heartbeat, the first serial read, the register selftest, then the SPI
+cross bus test, each with a pass criterion and a table of what a given failure means.
+[host/uart_host.ps1](host/uart_host.ps1) is the host tool those stages use, and
+[host/spi_master_test.ino](host/spi_master_test.ino) is the second device sketch.
+
+On any other UP5K board the bitstream still loads, because it is the same device, and
+only the constraint file changes:
+
+```bash
+PCF=path/to/your_board.pcf bash scripts/synth_ice40.sh
+```
 
 ## Limits, stated on purpose
 
@@ -133,5 +165,5 @@ synthesis and place and route.
 
 1. A one byte receive FIFO so a host can stream commands without waiting.
 2. SPI modes 1 to 3 by sampling on the falling edge instead.
-3. A test that drives the design from a Python script over the FT2232H, so hardware
-   bring up uses the same register map as the simulation.
+3. Run the stages in `docs/bringup.md` on a board, record the results, and replace the
+   simulation only claim above with measured hardware numbers.

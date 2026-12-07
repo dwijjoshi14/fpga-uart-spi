@@ -5,4 +5,5 @@ build/
 *.asc
 *.json
 !docs/*.json
+!bitstream/*.bin
 __pycache__/

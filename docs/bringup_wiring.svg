@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 470" preserveAspectRatio="xMinYMin meet" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect x="0" y="0" width="940" height="470" fill="#ffffff"/>
+
+  <text x="24" y="34" font-size="20" font-weight="600" fill="#111111">Bridge bring up: what connects to what</text>
+  <text x="24" y="56" font-size="13" fill="#555555">iCEBreaker v1.0e, 12 MHz, 115200 8N1. Stage numbers refer to docs/bringup.md.</text>
+
+  <!-- host -->
+  <rect x="24" y="110" width="180" height="130" rx="6" fill="#f3f6fb" stroke="#7f93b5" stroke-width="1.5"/>
+  <text x="40" y="138" font-size="15" font-weight="600" fill="#111111">Host PC</text>
+  <text x="40" y="162" font-size="12" fill="#333333">host/uart_host.ps1</text>
+  <text x="40" y="182" font-size="12" fill="#333333">PowerShell, no install</text>
+  <text x="40" y="202" font-size="12" fill="#333333">sends 0x01 / 0x02</text>
+  <text x="40" y="222" font-size="12" fill="#333333">stages 3 to 5</text>
+
+  <!-- usb link -->
+  <line x1="204" y1="175" x2="296" y2="175" stroke="#333333" stroke-width="2"/>
+  <polygon points="296,175 286,170 286,180" fill="#333333"/>
+  <text x="210" y="164" font-size="11" fill="#333333">USB C</text>
+  <text x="210" y="196" font-size="11" fill="#333333">FT2232H</text>
+
+  <!-- board -->
+  <rect x="300" y="70" width="330" height="330" rx="6" fill="#eef7ee" stroke="#4f8a55" stroke-width="1.8"/>
+  <text x="318" y="98" font-size="15" font-weight="600" fill="#111111">iCEBreaker v1.0e</text>
+  <text x="318" y="118" font-size="12" fill="#444444">iCE40UP5K-SG48, bridge_top</text>
+
+  <line x1="318" y1="132" x2="612" y2="132" stroke="#9dbfa1" stroke-width="1"/>
+
+  <text x="318" y="156" font-size="12" font-weight="600" fill="#111111">channel A</text>
+  <text x="410" y="156" font-size="12" fill="#333333">programming, iceprog, stage 2</text>
+
+  <text x="318" y="182" font-size="12" font-weight="600" fill="#111111">channel B</text>
+  <text x="410" y="182" font-size="12" fill="#333333">serial port, COMx, stage 4</text>
+
+  <text x="318" y="208" font-size="12" font-weight="600" fill="#111111">pin 35</text>
+  <text x="410" y="208" font-size="12" fill="#333333">12 MHz oscillator</text>
+
+  <text x="318" y="234" font-size="12" font-weight="600" fill="#111111">pin 6 / 9</text>
+  <text x="410" y="234" font-size="12" fill="#333333">uart_rx_pin / uart_tx_pin</text>
+
+  <text x="318" y="260" font-size="12" font-weight="600" fill="#111111">pin 10</text>
+  <text x="410" y="260" font-size="12" fill="#333333">rst_n, button, pull up</text>
+
+  <text x="318" y="286" font-size="12" font-weight="600" fill="#111111">pin 11</text>
+  <text x="410" y="286" font-size="12" fill="#333333">led, 1 Hz heartbeat, stage 2</text>
+
+  <line x1="318" y1="300" x2="612" y2="300" stroke="#9dbfa1" stroke-width="1"/>
+
+  <text x="318" y="324" font-size="12" font-weight="600" fill="#111111">PMOD 2</text>
+  <text x="410" y="324" font-size="12" fill="#333333">27 sck   25 cs_n</text>
+  <text x="410" y="344" font-size="12" fill="#333333">21 mosi  19 miso</text>
+
+  <text x="318" y="376" font-size="11" fill="#4f8a55">all FPGA pins are 3.3 V, no 5 V tolerance</text>
+
+  <!-- spi link -->
+  <line x1="630" y1="334" x2="716" y2="334" stroke="#333333" stroke-width="2"/>
+  <polygon points="716,334 706,329 706,339" fill="#333333"/>
+  <text x="634" y="322" font-size="11" fill="#333333">4 wires</text>
+  <text x="634" y="352" font-size="11" fill="#333333">+ GND</text>
+
+  <!-- spi master -->
+  <rect x="720" y="250" width="196" height="170" rx="6" fill="#fdf4ec" stroke="#b5824f" stroke-width="1.5"/>
+  <text x="736" y="278" font-size="15" font-weight="600" fill="#111111">Second SPI master</text>
+  <text x="736" y="302" font-size="12" fill="#333333">ESP32 or 3.3 V Arduino</text>
+  <text x="736" y="324" font-size="12" fill="#333333">500 kHz, mode 0</text>
+  <text x="736" y="346" font-size="12" fill="#333333">host/spi_master_test.ino</text>
+  <text x="736" y="368" font-size="12" fill="#333333">reads 0x5A back</text>
+  <text x="736" y="390" font-size="12" fill="#333333">stage 6 and 7</text>
+
+  <!-- footer -->
+  <line x1="24" y1="424" x2="916" y2="424" stroke="#dddddd" stroke-width="1"/>
+  <text x="24" y="446" font-size="11" fill="#555555">The LED is active low. SPI clock ceiling is clock divided by eight, 1.5 MHz at 12 MHz, so start at 500 kHz.</text>
+</svg>

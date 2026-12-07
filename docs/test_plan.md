@@ -90,3 +90,22 @@
 - The UART receiver needs at least 16 clocks per bit, because the input
   synchronizer costs two clocks of sampling phase. Both runs in the suite use 20
   and 16 clocks per bit, and the limit is recorded in the module header.
+
+## Hardware acceptance tests
+
+Once a board is available, `docs/bringup.md` repeats these behaviours with a cable in
+the way. Every stage maps to a simulation test that already passes, which is what makes
+a hardware failure informative: if stage 4 times out, the register logic is not the
+suspect, the pin or the baud rate is.
+
+| Bring up stage | Behaviour | Simulation test it repeats |
+| --- | --- | --- |
+| 2, heartbeat | clock and reset alive after configuration | none, this is the only physical only check |
+| 4, first read | `WHO_AM_I` returns `0x5A` | `tb_bridge` WHO_AM_I over both buses |
+| 5, data round trip | a byte survives a write and read | `tb_spi` DATA write and read |
+| 5, config mask | bits 7:2 are masked off | `tb_spi` CONFIG write 0xFF |
+| 5, traffic flag | `STATUS` bit 0 sets on UART traffic | `tb_bridge` cross bus flag checks |
+| 5, bad opcode | unknown opcode sets `STATUS` bit 3 | `tb_bridge` bad opcode 0x09 |
+| 5, clear on write | writing 1 to a flag bit clears it | `tb_spi` STATUS set then clear |
+| 6, SPI read | a second bus reads `0x5A` | `tb_spi` read WHO_AM_I |
+| 6, cross bus | one bus writes, the other reads, both directions | `tb_bridge` 20 random cross bus operations |
