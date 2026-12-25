@@ -31,6 +31,12 @@ module async_fifo #(
     reg [ADDR_WIDTH:0] rd_gray_sync1;
     reg [ADDR_WIDTH:0] rd_gray_sync2;
 
+    // ---- read domain registers, declared before the write block uses rd_gray ----
+    reg [ADDR_WIDTH:0] rd_bin;
+    reg [ADDR_WIDTH:0] rd_gray;
+    reg [ADDR_WIDTH:0] wr_gray_sync1;
+    reg [ADDR_WIDTH:0] wr_gray_sync2;
+
     wire wr_fire = wr_en & ~wr_full;
     wire [ADDR_WIDTH:0] wr_bin_next  = wr_bin + {{ADDR_WIDTH{1'b0}}, wr_fire};
     wire [ADDR_WIDTH:0] wr_gray_next = (wr_bin_next >> 1) ^ wr_bin_next;
@@ -59,11 +65,6 @@ module async_fifo #(
     end
 
     // ---- read domain ----
-    reg [ADDR_WIDTH:0] rd_bin;
-    reg [ADDR_WIDTH:0] rd_gray;
-    reg [ADDR_WIDTH:0] wr_gray_sync1;
-    reg [ADDR_WIDTH:0] wr_gray_sync2;
-
     wire rd_fire = rd_en & ~rd_empty;
     wire [ADDR_WIDTH:0] rd_bin_next  = rd_bin + {{ADDR_WIDTH{1'b0}}, rd_fire};
     wire [ADDR_WIDTH:0] rd_gray_next = (rd_bin_next >> 1) ^ rd_bin_next;
