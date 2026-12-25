@@ -1,0 +1,31 @@
+name: Sync piece 8
+on:
+  push:
+    paths:
+      - ".github/workflows/sync-piece8.yml"
+permissions:
+  contents: write
+jobs:
+  sync:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Fetch files
+        run: |
+          set -euo pipefail
+          page="https://tmpfiles.org/wCAXPtG9nKFu/fpga-piece8.tar.gz"
+          url=$(curl -fsSL "$page" | grep -oE 'https://tmpfiles\.org/dl/[^" ]+' | head -1)
+          test -n "$url"
+          curl -fsSL -H "Referer: $page" "$url" -o /tmp/piece8.tar.gz
+          tar -xzf /tmp/piece8.tar.gz -C .
+          chmod +x scripts/run_fifo_sim.sh
+          git config user.name dwijjoshi14
+          git config user.email dwijjoshi14@gmail.com
+          git rm -q .github/workflows/sync-piece8.yml
+          git add -A
+          git diff --cached --quiet || git commit -m "Add async FIFO bridge, testbench and cycle accurate browser demo"
+          git push
