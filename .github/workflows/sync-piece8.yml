@@ -17,7 +17,7 @@ jobs:
       - name: Fetch files
         run: |
           set -euxo pipefail
-          page="https://tmpfiles.org/wKAVPOGsTB7U/fpga-piece8.tar.gz"
+          page="https://tmpfiles.org/w6AFPyGi0xlU/fpga-piece8-nocwf.tar.gz"
           curl -fsSL --retry 3 --retry-delay 2 -A "Mozilla/5.0" "$page" -o /tmp/page.html
           url=$(grep -oE 'https://tmpfiles\.org/dl/[^" ]+' /tmp/page.html | head -1)
           test -n "$url"

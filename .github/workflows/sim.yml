@@ -23,6 +23,9 @@ jobs:
       - name: Run all four testbenches
         run: bash scripts/run_sims.sh
 
+      - name: Run the async FIFO testbench
+        run: bash scripts/run_fifo_sim.sh
+
       - name: Synthesis, place and route, timing
         run: bash scripts/synth_ice40.sh
 
