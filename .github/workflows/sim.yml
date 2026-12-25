@@ -6,9 +6,6 @@ on:
   pull_request:
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
   testbenches:
     name: testbenches and iCE40 build
@@ -40,15 +37,3 @@ jobs:
             docs/timing.rpt
             build/bridge_top.bin
           if-no-files-found: error
-
-      - name: Save FIFO failure logs
-        if: failure()
-        run: |
-          mkdir -p ci-debug
-          cp build/tb_fifo.compile.log ci-debug/ 2>/dev/null || true
-          cp build/tb_fifo.log ci-debug/ 2>/dev/null || true
-          git config user.name dwijjoshi14
-          git config user.email dwijjoshi14@gmail.com
-          git add ci-debug || true
-          git diff --cached --quiet || git commit -m "Capture FIFO test failure logs"
-          git push || true
