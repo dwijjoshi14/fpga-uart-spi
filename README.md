@@ -12,13 +12,33 @@ routed with Yosys and nextpnr for an iCE40 UP5K.
 
 ## Live demo
 
-There is no browser simulator demo for this project. Wokwi and similar online simulators do not run iCEBreaker hardware, Icarus Verilog testbenches or iCE40 UP5K synthesis, so the real check runs on a desktop with the OSS CAD Suite.
+Open the browser demo: https://dwijjoshi14.github.io/demos/fpga-uart-spi/
 
-- **What is real:** the Verilog source in `rtl/`, the testbenches in `tb/` and the bitstream in `bitstream/`. `bash scripts/run_sims.sh` runs 4 suites and 438 self checking checks; `bash scripts/synth_ice40.sh` rebuilds the bitstream.
-- **What is simulated:** the verification is real Verilog simulation, not a physical board. No iCEBreaker has been programmed yet; hardware bring up is in `docs/bringup.md`.
-- **Story model:** the story page keeps a hand drawn model of the shared register bank, labelled INTERACTIVE MODEL, because the 438 simulation checks are the real proof and the diagram only shows the idea.
+It runs a cycle accurate simulation of the same Verilog modules in `rtl/`, not compiled Verilog in the browser. The page shows UART frames in and out, SPI mode 0 transactions, a logic analyzer with timing you can scrub, the shared register bank and both bridge versions:
+
+- **Plain bridge:** `bridge_top` with the original six modules on one 12 MHz clock and no FIFO.
+- **Async FIFO bridge:** `bridge_fifo_top` with a 12 MHz UART clock, a 24 MHz core clock and two 16 byte `async_fifo` queues between them. Hold the core clock, send a burst of UART reads, watch the command FIFO fill, release the core clock and see all five replies come back.
+
+What is real and what is simulated:
+
+- **What is real:** the Verilog source in `rtl/`, the testbenches in `tb/` and the bitstream in `bitstream/`. `bash scripts/run_sims.sh` runs 4 suites and 438 self checking checks for the plain bridge. `bash scripts/run_fifo_sim.sh` runs 32 self checking checks for the async FIFO bridge. `bash scripts/synth_ice40.sh` rebuilds the plain bridge bitstream.
+- **What is simulated:** the browser page is a cycle accurate model of the same RTL, not a Verilog compiler in WASM. The verification in the repo is real Verilog simulation in Icarus Verilog, not a physical board. No iCEBreaker has been programmed yet; hardware bring up is in `docs/bringup.md`.
+- **FIFO version status:** simulation only. The async FIFO bridge is not synthesised or placed and routed yet.
+- **Story model:** the story page has the live demo panel first. The small sketch below it stays as a quick picture of the shared register bank.
 
 Story page: https://dwijjoshi14.github.io/#/work/fpga-uart-spi · Portfolio: https://dwijjoshi14.github.io/
+
+## Async FIFO version
+
+`rtl/async_fifo.v` is a dual clock FIFO with Gray code pointers, two flop pointer synchronisers and a 16 entry depth at `ADDR_WIDTH = 4`. `rtl/bridge_fifo_top.v` keeps the same command set, register map and SPI slave as `bridge_top`, and changes only the clocking around them:
+
+- `uart_rx` and `uart_tx` run on `clk_uart` at 12 MHz.
+- `uart_cmd`, `regfile` and `spi_slave` run on `clk_core` at 24 MHz.
+- `u_cmd_fifo` carries received UART bytes from the UART clock to the core clock.
+- `u_resp_fifo` carries read replies from the core clock back to the UART clock.
+- `uart_cmd` gets a `cmd_ready` output so the FIFO only pops a byte when the decoder can accept it. That port is also wired into `bridge_top` and does not change the original bridge behaviour.
+
+`tb/tb_fifo.v` checks both buses, a burst of UART reads, a held `clk_core` while the UART keeps writing, a full FIFO and bad opcode status. It passes 32 checks in Icarus Verilog. The FIFO version is new RTL and has not been synthesised.
 
 ## Results, as measured
 
@@ -87,13 +107,14 @@ runs on the system clock, so this is a single clock design.
 ## Layout
 
 ```
-rtl/           six modules, bridge_top is the top level
-tb/            three testbenches and the shared check helpers
-scripts/       run_sims.sh, synth_ice40.sh, make_waveforms.sh, vcd2svg.mjs
+rtl/           six original modules plus async_fifo.v and bridge_fifo_top.v
+tb/            three original testbenches, tb_fifo.v and the shared check helpers
+scripts/       run_sims.sh, run_fifo_sim.sh, synth_ice40.sh, make_waveforms.sh, vcd2svg.mjs
 constraints/   pins.pcf for the iCEBreaker
 host/          serial host tool in PowerShell, SPI master sketch for a second board
 bitstream/     bridge_top.bin, ready to flash, no toolchain needed
 docs/          test plan, bring up runbook and wiring, two waveform images, timing report
+demo/          browser demo page, cycle accurate simulator module and build notes
 ```
 
 ## Building it
@@ -104,6 +125,7 @@ Verilog and icepack. No installer and no admin rights needed.
 ```bash
 export OSS_CAD_SUITE=/path/to/oss-cad-suite
 bash scripts/run_sims.sh          # 4 suites, 438 checks
+bash scripts/run_fifo_sim.sh      # FIFO bridge testbench, 32 checks
 bash scripts/synth_ice40.sh       # netlist, place and route, timing, bitstream
 ```
 
@@ -167,13 +189,12 @@ PCF=path/to/your_board.pcf bash scripts/synth_ice40.sh
 - **SPI clock is limited to clock divided by eight**, 1.5 MHz at 12 MHz, because the
   slave samples SCK through an edge detector in the system clock domain. Verified
   at 500 kHz in simulation.
-- **No FIFOs.** One byte at a time, the host must wait for `busy` before sending the
-  next command.
+- **No FIFOs on the plain bridge.** One byte at a time, the host must wait for `busy` before sending the next command. The async FIFO version adds 16 byte command and reply queues across two clock domains.
 - **Mode 0 only.** CPOL 1 or CPHA 1 would need a second sampling path.
+- **FIFO version is simulation only.** It has a passing testbench, but no synthesis, place and route or timing report yet.
 
 ## What I would add next
 
-1. A one byte receive FIFO so a host can stream commands without waiting.
+1. Run `bridge_fifo_top` through synthesis, place and route for UP5K, and record the logic and timing numbers.
 2. SPI modes 1 to 3 by sampling on the falling edge instead.
-3. Run the stages in `docs/bringup.md` on a board, record the results, and replace the
-   simulation only claim above with measured hardware numbers.
+3. Run the stages in `docs/bringup.md` on a board, record the results, and replace the simulation only claim above with measured hardware numbers.

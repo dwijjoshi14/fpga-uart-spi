@@ -49,6 +49,7 @@ module bridge_top #(
     wire       u_we;
     wire [7:0] u_wdata;
     wire [7:0] u_rdata;
+    wire       u_cmd_ready;
     wire       u_cmd_err;
 
     uart_cmd u_cmd (
@@ -63,6 +64,7 @@ module bridge_top #(
         .we       (u_we),
         .wdata    (u_wdata),
         .rdata    (u_rdata),
+        .cmd_ready(u_cmd_ready),
         .cmd_err  (u_cmd_err)
     );
 

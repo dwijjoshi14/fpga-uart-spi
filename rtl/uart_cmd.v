@@ -16,6 +16,7 @@ module uart_cmd (
     output reg        we,
     output reg  [7:0] wdata,
     input  wire [7:0] rdata,
+    output wire       cmd_ready,
     output reg        cmd_err
 );
 
@@ -30,6 +31,10 @@ module uart_cmd (
                      S_RD_START = 3'd5;
 
     reg [2:0] state;
+
+    // Ready while the decoder can accept a byte on this clock edge.
+    assign cmd_ready = (state == S_IDLE) || (state == S_WR_ADDR) ||
+                       (state == S_WR_DATA) || (state == S_RD_ADDR);
 
     always @(posedge clk) begin
         if (!rst_n) begin
