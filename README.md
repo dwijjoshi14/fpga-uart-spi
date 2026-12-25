@@ -10,6 +10,16 @@ one source of truth, two ways in.
 Written in Verilog-2001, verified with Icarus Verilog, synthesised and placed and
 routed with Yosys and nextpnr for an iCE40 UP5K.
 
+## Live demo
+
+There is no browser simulator demo for this project. Wokwi and similar online simulators do not run iCEBreaker hardware, Icarus Verilog testbenches or iCE40 UP5K synthesis, so the real check runs on a desktop with the OSS CAD Suite.
+
+- **What is real:** the Verilog source in `rtl/`, the testbenches in `tb/` and the bitstream in `bitstream/`. `bash scripts/run_sims.sh` runs 4 suites and 438 self checking checks; `bash scripts/synth_ice40.sh` rebuilds the bitstream.
+- **What is simulated:** the verification is real Verilog simulation, not a physical board. No iCEBreaker has been programmed yet; hardware bring up is in `docs/bringup.md`.
+- **Story model:** the story page keeps a hand drawn model of the shared register bank, labelled INTERACTIVE MODEL, because the 438 simulation checks are the real proof and the diagram only shows the idea.
+
+Story page: https://dwijjoshi14.github.io/#/work/fpga-uart-spi · Portfolio: https://dwijjoshi14.github.io/
+
 ## Results, as measured
 
 | Item | Value |
